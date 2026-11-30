@@ -1,0 +1,37 @@
+	
+<script
+  src="https://code.jquery.com/jquery-3.3.1.min.js"
+></script>
+
+    <script>
+     "use strict";
+
+     $(document).ready(function(){
+	 $('.br-word').hover(
+	     function(e){
+		 var idnum =this.id.substr(3);
+		 var theID = "tr-"+idnum;
+		 $('#'+theID).addClass('highlight');
+		 $(this).addClass('highlight');
+	     },
+	     function(e){
+		 $('.highlight').removeClass('highlight');
+	     }
+	 );
+ 
+	 $('.tr-word').hover(
+	     function(e){
+		 var idnum =this.id.substr(3);
+		 var theID = "br-"+idnum;
+		 $('#'+theID).addClass('highlight');
+		 $(this).addClass('highlight');
+	     },
+	     function(e){
+		 $('.highlight').removeClass('highlight');
+	     }
+	 );
+
+     });
+
+     
+    </script>

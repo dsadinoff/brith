@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "brith"
+version = "0.1.0"
+description = "BRiTH: transcode pointed Hebrew with cantillation (taamim) into Hebrew Braille"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.15"
+authors = [{ name = "Danny Sadinoff" }]
+dependencies = [
+    "regex>=2024.1",
+    "requests>=2.31",
+    "flask>=3.0",
+    "gunicorn>=22",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+brith-encode = "brith.cli.encode_hebrew:main"
+brith-fetch = "brith.cli.fetch_sefaria:main"
+brith-summary = "brith.cli.summary:main"
+brith-grabparshiot = "brith.cli.grab_parshiot:main"
+brith-oduni = "brith.cli.oduni:main"
+
+[tool.setuptools.packages.find]
+include = ["brith*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -131,14 +131,16 @@ the demo pages and data files.
 #### Acceptance Criteria
 
 7.1 `brith-encode` SHALL accept the same options as `encodeHebrew`
-    (`-e/--taammim-encoding`, `-m/--dagesh-mode`, `-d`, `-w`, `-u`, `-a`, `-s`, `-t`), plus
-    `--add-word-ids` as an alias of `--add-space`. It SHALL read files or stdin line by line and
-    produce the same output.
+    (`-e/--taammim-encoding`, `-m/--dagesh-mode`, `-d`, `-w`, `-u`, `-a`, `-s`, `-t`). It SHALL
+    read files or stdin line by line and produce the same output. It SHALL accept and ignore
+    `--add-word-ids`, which existing Makefiles pass. Perl's GetOptions warned about that option and
+    ignored it, and word ids are always added.
 7.2 `brith-fetch` SHALL print the fetched passage for a ref (default `Exodus.10.1-11`), or for a JSON
     manifest given with `-j`.
 7.3 `brith-summary` SHALL print the HTML encoding-summary table that `tester.pl` produces.
 7.4 `brith-grabparshiot` SHALL fetch hebcal's `aliyah.xml` and print the parsha manifest JSON that
-    `bin/grabparshiot` produces.
+    `bin/grabparshiot` produces. It SHALL accept `--source URL` and `--file PATH` to override the input.
+    (As of 2026-11-30, the upstream `aliyah.xml` URL returns 404 for the Perl tool as well.)
 7.5 `brith-oduni` SHALL print each input character with its hex code and Unicode name. `-s` SHALL
     suppress the character and `-h` SHALL suppress the hex code.
 7.6 A `Makefile` SHALL rebuild the pangram, Exodus, summary, bo and parshiot outputs into
