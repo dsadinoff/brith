@@ -138,9 +138,12 @@ the demo pages and data files.
 7.2 `brith-fetch` SHALL print the fetched passage for a ref (default `Exodus.10.1-11`), or for a JSON
     manifest given with `-j`.
 7.3 `brith-summary` SHALL print the HTML encoding-summary table that `tester.pl` produces.
-7.4 `brith-grabparshiot` SHALL fetch hebcal's `aliyah.xml` and print the parsha manifest JSON that
-    `bin/grabparshiot` produces. It SHALL accept `--source URL` and `--file PATH` to override the input.
-    (As of 2026-11-30, the upstream `aliyah.xml` URL returns 404 for the Perl tool as well.)
+7.4 `brith-grabparshiot` SHALL fetch hebcal-leyning's `aliyot.json`
+    (`https://raw.githubusercontent.com/hebcal/hebcal-leyning/refs/heads/main/src/aliyot.json`), which
+    replaces the `aliyah.xml` that `bin/grabparshiot` read and which now returns 404. It SHALL print
+    the same parsha manifest JSON. The Hebrew parsha names SHALL come from a built-in table keyed by
+    parsha number, because `aliyot.json` doesn't contain them. It SHALL accept `--source URL` and
+    `--file PATH` to override the input.
 7.5 `brith-oduni` SHALL print each input character with its hex code and Unicode name. `-s` SHALL
     suppress the character and `-h` SHALL suppress the hex code.
 7.6 A `Makefile` SHALL rebuild the pangram, Exodus, summary, bo and parshiot outputs into

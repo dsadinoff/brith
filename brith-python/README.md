@@ -44,15 +44,15 @@ Lower-level functions are in `brith.encoder.H2BEncoder`. Sefaria access is in `b
 | `brith-encode`       | `encodeHebrew`      | Hebrew (files or stdin) → BRF (`-a`), Unicode Braille (`-u`), word-numbered HTML (`-w`) |
 | `brith-fetch`        | `fetchSefaria`      | Fetch a passage (`Exodus.10.1-11`) or a JSON manifest (`-j`) from Sefaria |
 | `brith-summary`      | `tester.pl`         | HTML table of the whole encoding |
-| `brith-grabparshiot` | `bin/grabparshiot`  | Build the parsha manifests in `webapp/static/data/parshiot.js` from hebcal's `aliyah.xml` |
+| `brith-grabparshiot` | `bin/grabparshiot`  | Build the parsha manifests in `webapp/static/data/parshiot.js` from hebcal-leyning's [`aliyot.json`](https://github.com/hebcal/hebcal-leyning/blob/main/src/aliyot.json) |
 | `brith-oduni`        | `bin/oduni`         | Show each character's hex code and Unicode name |
 
 `make` rebuilds the demo pages into `tmp/`. Other targets are `make bo`, `make parshiot` and `make serve`.
 
-> **Note:** the hebcal `aliyah.xml` URL used by both the Perl and Python `grabparshiot`
-> (`raw.githubusercontent.com/hebcal/dotcom/master/hebcal.com/dist/aliyah.xml`) currently returns 404.
-> Use `brith-grabparshiot --source URL` or `--file aliyah.xml` once you know its new location.
-> The committed `parshiot.js` still works.
+> **Note:** the Perl `bin/grabparshiot` reads hebcal's old `aliyah.xml`, which now returns 404.
+> `brith-grabparshiot` reads its replacement, hebcal-leyning's `src/aliyot.json`, instead.
+> That file has no Hebrew parsha names, so the tool uses a built-in table.
+> To use a different copy, pass `--source URL` or `--file aliyot.json`.
 
 ## Web app
 

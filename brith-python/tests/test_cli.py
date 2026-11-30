@@ -1,41 +1,62 @@
 import io
 import json
+import unicodedata
+
+import pytest
 
 from brith.cli import encode_hebrew, fetch_sefaria, grab_parshiot, oduni
 
 from .conftest import run_cli
 
-ALIYAH_XML = """<?xml version="1.0"?>
-<parshiot>
-  <parsha id="Bereshit" hebrew="בראשית" verse="Genesis 1:1 - 6:8" haftara="Isaiah 42:5 - 43:10"
-          sephardic="Isaiah 42:5 - 42:21">
-    <fullkriyah>
-      <aliyah num="1" begin="1:1" end="2:3" numverses="34"/>
-      <aliyah num="2" begin="2:4" end="2:19" numverses="16"/>
-      <aliyah num="M" begin="6:5" end="6:8" numverses="4"/>
-    </fullkriyah>
-  </parsha>
-  <parsha id="Vayakhel-Pekudei" hebrew="ויקהל-פקודי" combined="Vayakhel-Pekudei" verse="Exodus 35:1 - 40:38"/>
-  <parsha id="Noach" hebrew="נח" verse="Genesis 6:9 - 11:32" haftara="Isaiah 54:1 - 55:5; 56:1">
-    <fullkriyah><aliyah num="1" begin="6:9" end="6:22" numverses="14"/></fullkriyah>
-  </parsha>
-</parshiot>
-"""
+ALIYOT_JSON = {
+    "Bereshit": {
+        "num": 1, "book": 1,
+        "haft": {"k": "Isaiah", "b": "42:5", "e": "43:10"},
+        "seph": {"k": "Isaiah", "b": "42:5", "e": "42:21"},
+        "fullkriyah": {"1": ["1:1", "2:3"], "2": ["2:4", "2:19"],
+                       "5": ["4:19", "4:22", "some sources use 4:19-26"], "M": ["6:5", "6:8"]},
+        "weekday": {"1": ["1:1", "1:5"]},
+    },
+    "Vayakhel-Pekudei": {"num": [22, 23], "combined": True, "book": 2, "fullkriyah": {"1": ["35:1", "35:20"]}},
+    "Shemot": {
+        "num": 13, "book": 2,
+        "haft": [{"k": "Isaiah", "b": "27:6", "e": "28:13"}, {"k": "Isaiah", "b": "29:22", "e": "29:23"}],
+        "fullkriyah": {"1": ["1:1", "1:17"]},
+    },
+    "Vezot Haberakhah": {"num": 54, "book": 5, "haft": {"k": "Joshua", "b": "1:1", "e": "1:18"},
+                         "fullkriyah": {"7": ["34:1", "34:12"]}},
+}
 
 
 def test_grab_parshiot(tmp_path):
-    xml = tmp_path / "aliyah.xml"
-    xml.write_text(ALIYAH_XML, encoding="utf-8")
-    data = json.loads(run_cli(grab_parshiot.main, ["--file", str(xml)]))
-    assert [p["name"] for p in data] == ["Bereshit", "Noach"]
+    src = tmp_path / "aliyot.json"
+    src.write_text(json.dumps(ALIYOT_JSON), encoding="utf-8")
+    data = json.loads(run_cli(grab_parshiot.main, ["--file", str(src)]))
+    assert [p["name"] for p in data] == ["Bereshit", "Shemot", "Vezot Haberakhah"]
+    bereshit = grab_parshiot.PARSHA_HEBREW[1]
+    assert unicodedata.normalize("NFD", bereshit) == unicodedata.normalize("NFD", "בְּרֵאשִׁית")
+    assert data[0]["hebrew"] == bereshit
     assert data[0]["manifest"] == [
-        {"name": "בראשית", "passage": "Genesis.1.1-2.3"},
+        {"name": bereshit, "passage": "Genesis.1.1-2.3"},
         {"name": "שני", "passage": "Genesis.2.4-2.19"},
+        {"name": "חמישי", "passage": "Genesis.4.19-4.22"},
         {"name": "מפטיר", "passage": "Genesis.6.5-6.8"},
         {"name": "הפטרה - אשקנז", "passages": ["Isaiah.42:5-43:10"]},
         {"name": "הפטרה - ספרדי", "passages": ["Isaiah.42:5-42:21"]},
     ]
-    assert data[1]["manifest"][-1]["passages"] == ["Isaiah.54:1-55:5", "Isaiah.56:1-56:1"]
+    assert data[1]["manifest"][-1] == {
+        "name": "הפטרה - אשקנז", "passages": ["Isaiah.27:6-28:13", "Isaiah.29:22-29:23"]}
+    assert data[2]["manifest"] == [
+        {"name": "שביעי", "passage": "Deuteronomy.34.1-34.12"},
+        {"name": "הפטרה - אשקנז", "passages": ["Joshua.1:1-1:18"]},
+    ]
+
+
+def test_grab_parshiot_unknown_parsha_number(tmp_path):
+    src = tmp_path / "aliyot.json"
+    src.write_text(json.dumps({"Mystery": {"num": 99, "book": 1, "fullkriyah": {}}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="no Hebrew name for parsha 99"):
+        grab_parshiot.main(["--file", str(src)], stdout=io.StringIO())
 
 
 def test_oduni():

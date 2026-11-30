@@ -146,8 +146,13 @@ All CLI tools use `argparse`. The `main(argv=None)` functions are importable, so
 - **`summary`.**
   - Prints the same HTML preamble and rows: name, `ב+char`, highlighted Braille, accessible text, note.
   - Section-header rows print `<tr><td colspan=2><hr> note`.
-- **`grab_parshiot`.** Uses `xml.etree.ElementTree` and keeps the same field mapping, including
-  `num2name` and the haftara-location parsing. Output is `json.dumps(manifests, ensure_ascii=False)`.
+- **`grab_parshiot`.** Reads hebcal-leyning's `aliyot.json`.
+  - Each parsha is `{num, book, fullkriyah: {"1": [beg, end, note?], …}, haft?, seph?, combined?}`.
+  - `book` is a number from 1 to 5, mapped to `Genesis` … `Deuteronomy`.
+  - `haft` and `seph` are each either one `{k, b, e}` or a list of them.
+  - Hebrew parsha names come from the built-in `PARSHA_HEBREW` table, keyed by `num`.
+  - The output keeps the old format: `"Book.c.v-c.v"` for aliyot, and `"Book_Name.c:v-c:v"` for
+    haftara passages.
 - **`oduni`.** A direct port: `[0x..]` hex codes, and the hex code is printed in place of the
   character when the character is a separator or control character.
 

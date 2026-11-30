@@ -74,6 +74,12 @@
 - **The Perl Braille ASCII `tr` target is 63 characters long:** Perl repeats its last character,
   so the blank cell becomes `=`, which `get_brf` then turns into a space. This is reproduced
   exactly in `brith/encoder.py`.
-- **Live services:** the Sefaria fetch works (`curl` smoke test through gunicorn), but the hebcal
-  `aliyah.xml` URL is gone (404).
+- **Live services:** the Sefaria fetch works (`curl` smoke test through gunicorn).
+- **New parsha source:** the hebcal `aliyah.xml` URL is gone (404), so `brith-grabparshiot` now reads
+  hebcal-leyning's `aliyot.json`. Regenerating `parshiot.js` from it gives the same 54 parshiot in the
+  same order. The differences are upstream corrections:
+  - Terumah: the boundaries of aliyot 2 and 3 moved.
+  - Achrei Mot and Kedoshim: the Ashkenazi haftarot are swapped.
+  - Masei: a malformed ref was fixed, `Jeremiah.2:4-28` → `Jeremiah.2:4-2:28`.
+  - Ha'Azinu is now spelled Ha'azinu.
 - **Untested:** 9.3, the manual check in a real browser, has not been done yet.
