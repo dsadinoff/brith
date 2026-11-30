@@ -1,123 +1,154 @@
 #!/usr/bin/env perl
 
-#parse the hebcal parshiot.xml and emit a set of manifests per parsha.
+# Build per-parsha Sefaria manifests from hebcal-leyning's aliyot.json and
+# emit them as JSON (see the "parshiot" target in the Makefile).
+#
+# hebcal's old aliyah.xml is no longer published; aliyot.json replaces it.
+# aliyot.json has no Hebrew parsha names, so they are kept in %parshaHebrew
+# below, keyed by parsha number.
+#
+# usage: bin/grabparshiot [--source URL | --file aliyot.json]
 
-
-use common::sense;
-use Data::Dump qw(dump);
+use strict;
+use warnings;
 use utf8;
-use common::sense;
-use JSON qw();
+use Getopt::Long;
+use HTTP::Tiny;
+use JSON::PP ();
 
-use Method::Signatures;
-use LWP::UserAgent;
-# use Unicode::Debug;
-#$Unicode::Debug::Names = 1;
-use namespace::clean;
-use XML::LibXML;
-use File::Temp qw/tempfile  :seekable/;
-    
+my $source = 'https://raw.githubusercontent.com/hebcal/hebcal-leyning/refs/heads/main/src/aliyot.json';
+my $file;
+GetOptions(
+    "source=s" => \$source,
+    "file=s"   => \$file,
+) or die "usage: $0 [--source URL | --file aliyot.json]\n";
 
-
-my $source = 'https://raw.githubusercontent.com/hebcal/dotcom/master/hebcal.com/dist/aliyah.xml';
-my $ua = LWP::UserAgent->new();
-my $res = $ua->get($source);
-die unless $res->is_success;
-my $xmlBytes = $res->content;
-my $substr = substr($xmlBytes,1410,5);
-
-my $parser = XML::LibXML->new();
-my $doc = $parser->load_xml(string=>$xmlBytes);
-my @parshiot = ();
-for my $parshaNode ($doc->findnodes('//parsha')){
-    my $parsha = {
-	map { ($_ => $parshaNode->getAttribute($_))} qw(id hebrew combined verse haftara sephardic) 
-	    
-    };
-    # warn unidebug($parsha->{hebrew}), "\n";
-    
-    push @parshiot, $parsha;
-    for my $aliyahNode ($parshaNode->findnodes('fullkriyah/aliyah')){
-	push @{$parsha->{aliyot}},{ 
-	    map { ($_ => $aliyahNode->getAttribute($_))} qw(num begin end numverses) 
-	};
-    }
+my $jsonBytes;
+if( $file ){
+    open( my $fh, '<:raw', $file ) or die "can't open $file: $!\n";
+    local $/;
+    $jsonBytes = <$fh>;
 }
-#say JSON::to_json(\@parshiot, {utf8=>0,pretty=>1});
-
-sub num2name{
-    my ($rec, $num)  = @_;
-    my $map = {
-	2 => "שני",
-	3 => "שלישי",
-	4 => "רביעי",
-	5 => "חמישי",
-	6 => "שישי",
-	7 => "שביעי",
-	M => "מפטיר",
-	
-    };
-    for ( $num){
-	when(1){
-	    return $rec->{hebrew};
-	}
-	default{
-	    return $map->{$num};
-	}
-    }
-    
+else{
+    my $res = HTTP::Tiny->new(agent => 'BRiTH grabparshiot', timeout => 60, verify_SSL => 1)->get($source);
+    die "failed to get $source: $res->{status} $res->{reason}\n" unless $res->{success};
+    $jsonBytes = $res->{content};
 }
+my $aliyot = JSON::PP->new->utf8->decode($jsonBytes);
+
+my %books = (1 => 'Genesis', 2 => 'Exodus', 3 => 'Leviticus', 4 => 'Numbers', 5 => 'Deuteronomy');
+
+my %aliyahName = (
+    2 => "שני",
+    3 => "שלישי",
+    4 => "רביעי",
+    5 => "חמישי",
+    6 => "שישי",
+    7 => "שביעי",
+    M => "מפטיר",
+);
+
+my %haftaraName = (haft => 'הפטרה - אשקנז',
+                   seph => 'הפטרה - ספרדי');
+
+my %parshaHebrew = (
+     1 => "בְּרֵאשִׁית",
+     2 => "נֹחַ",
+     3 => "לֶךְ־לְךָ",
+     4 => "וַיֵּרָא",
+     5 => "חַיֵּי שָֹרָה",
+     6 => "תּוֹלְדוֹת",
+     7 => "וַיֵּצֵא",
+     8 => "וַיִּשְׁלַח",
+     9 => "וַיֵּשֶׁב",
+    10 => "מִקֵּץ",
+    11 => "וַיִּגַּשׁ",
+    12 => "וַיְחִי",
+    13 => "שְׁמוֹת",
+    14 => "וָאֵרָא",
+    15 => "בֹּא",
+    16 => "בְּשַׁלַּח",
+    17 => "יִתְרוֹ",
+    18 => "מִּשְׁפָּטִים",
+    19 => "תְּרוּמָה",
+    20 => "תְּצַוֶּה",
+    21 => "כִּי תִשָּׂא",
+    22 => "וַיַּקְהֵל",
+    23 => "פְקוּדֵי",
+    24 => "וַיִּקְרָא",
+    25 => "צַו",
+    26 => "שְּׁמִינִי",
+    27 => "תַזְרִיעַ",
+    28 => "מְּצֹרָע",
+    29 => "אַחֲרֵי מוֹת",
+    30 => "קְדשִׁים",
+    31 => "אֱמוֹר",
+    32 => "בְּהַר",
+    33 => "בְּחֻקֹּתַי",
+    34 => "בְּמִדְבַּר",
+    35 => "נָשׂא",
+    36 => "בְּהַעֲלֹתְךָ",
+    37 => "שְׁלַח־לְךָ",
+    38 => "קוֹרַח",
+    39 => "חֻקַּת",
+    40 => "בָּלָק",
+    41 => "פִּינְחָס",
+    42 => "מַּטּוֹת",
+    43 => "מַסְעֵי",
+    44 => "דְּבָרִים",
+    45 => "וָאֶתְחַנַּן",
+    46 => "עֵקֶב",
+    47 => "רְאֵה",
+    48 => "שׁוֹפְטִים",
+    49 => "כִּי־תֵצֵא",
+    50 => "כִּי־תָבוֹא",
+    51 => "נִצָּבִים",
+    52 => "וַיֵּלֶךְ",
+    53 => "הַאֲזִינוּ",
+    54 => "וְזֹאת הַבְּרָכָה",
+);
+
+# Perl hashes don't keep the file's order, so restore it: parshiot by
+# number, aliyot 1..7 then M.
+sub aliyahOrder{
+    my ($x, $y) = @_;
+    my $xn = $x =~ /^\d+$/;
+    my $yn = $y =~ /^\d+$/;
+    return $xn && $yn ? $x <=> $y : $xn ? -1 : $yn ? 1 : $x cmp $y;
+}
+
+sub haftaraRefs{
+    my $haft = shift;
+    my @parts = ref $haft eq 'ARRAY' ? @$haft : ($haft);
+    return [ map {
+        (my $book = $_->{k}) =~ tr/ /_/;
+        "$book.$_->{b}-" . ($_->{e} || $_->{b});
+    } @parts ];
+}
+
+my @names = sort { $aliyot->{$a}{num} <=> $aliyot->{$b}{num} }
+            grep { !$aliyot->{$_}{combined} } keys %$aliyot;
 
 my @manifests = ();
-for my $parsha (@parshiot){
-    my $rec = {
-	name => $parsha->{id},
-	hebrew => $parsha->{hebrew},
-    };
-    next if $parsha->{combined};
-    push @manifests,$rec;
+for my $name (@names){
+    my $parsha = $aliyot->{$name};
+    my $num = $parsha->{num};
+    my $hebrew = $parshaHebrew{$num} or die "no Hebrew name for parsha $num ($name)\n";
+    my $book = $books{$parsha->{book}} or die "unknown book $parsha->{book} for $name\n";
+
     my @manifest = ();
-    my $book = $parsha->{verse};
-    $book=~ s/ .*//;
-    for my $aliyah (@{$parsha->{aliyot}}){
-	my $name = num2name( $rec, $aliyah->{num});
-	my $beg = $aliyah->{begin};
-	my $end = $aliyah->{end};
-	$beg =~ s/:/./g;
-	$end =~ s/:/./g;
-	my $ref = "$book.$beg-$end";
-	push @manifest, {name=> $name,
-			 passage => $ref,
-	} ;
+    my $kriyah = $parsha->{fullkriyah};
+    for my $aliyah (sort { aliyahOrder($a, $b) } keys %$kriyah){
+        my ($beg, $end) = @{$kriyah->{$aliyah}};
+        tr/:/./ for $beg, $end;
+        push @manifest, { name    => ($aliyah eq '1' ? $hebrew : $aliyahName{$aliyah}),
+                          passage => "$book.$beg-$end" };
     }
-
-    my %haftaraName = (haftara =>'הפטרה - אשקנז',
-		    sephardic => 'הפטרה - ספרדי');
-
-    for my $srcKey  ( qw(haftara sephardic)){
-	my $name = $haftaraName{$srcKey};
-	my $spec = $parsha->{$srcKey} or next;
-	my ($book, $locations) = $spec =~ m/^([^0-9]+) ([0-9:; -]+)$/;
-	$book =~ tr/ /_/;
-	if( !$locations){
-	    die "bad spec: $spec,  parsha = ".dump($parsha);
-	}
-	my @refs; 
-	for my $location(  split /; ?/,$locations){
-	    my ($beg,  $end) = $location =~ m/([^ -]+)(?: - (.+))?/;
-	    die "bad location $location" unless $beg;
-	    $end ||= $beg;
-	    push @refs, "$book.$beg-$end";
-	}
-	push @manifest,{name => $name, passages => \@refs};
-	
-	
+    for my $key (qw(haft seph)){
+        next unless $parsha->{$key};
+        push @manifest, { name => $haftaraName{$key}, passages => haftaraRefs($parsha->{$key}) };
     }
-
-    
-    $rec->{manifest} = \@manifest;
+    push @manifests, { name => $name, hebrew => $hebrew, manifest => \@manifest };
 }
-say JSON::encode_json(\@manifests);
 
-
-
+print JSON::PP->new->utf8->canonical->encode(\@manifests), "\n";
