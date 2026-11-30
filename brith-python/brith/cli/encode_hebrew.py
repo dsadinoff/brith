@@ -11,8 +11,8 @@ import argparse
 import sys
 import unicodedata
 
-from ..encoder import BLANK, H2BEncoder
-from ..frontend import wrap_words
+from brith.encoder import BLANK, H2BEncoder
+from brith.frontend import wrap_words
 
 
 def build_parser():

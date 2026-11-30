@@ -47,6 +47,16 @@ Lower-level functions are in `brith.encoder.H2BEncoder`. Sefaria access is in `b
 | `brith-grabparshiot` | `bin/grabparshiot`  | Build the parsha manifests in `webapp/static/data/parshiot.js` from hebcal-leyning's [`aliyot.json`](https://github.com/hebcal/hebcal-leyning/blob/main/src/aliyot.json) |
 | `brith-oduni`        | `bin/oduni`         | Show each character's hex code and Unicode name |
 
+The commands are installed into the virtualenv's `bin/`, so they are only on your `PATH` while that
+environment is active. With pyenv you can do any of the following:
+
+- run `pyenv activate brith` (or `pyenv shell brith`) first;
+- run `pyenv local brith` once in this directory, so that it is selected automatically here;
+- call `~/.pyenv/versions/brith/bin/brith-encode` directly;
+- use `python -m brith.cli.encode_hebrew`.
+
+Otherwise pyenv's shims answer `brith-encode: command not found`, even though the command is installed.
+
 `make` rebuilds the demo pages into `tmp/`. Other targets are `make bo`, `make parshiot` and `make serve`.
 
 > **Note:** the Perl `bin/grabparshiot` reads hebcal's old `aliyah.xml`, which now returns 404.

@@ -7,7 +7,7 @@ column, ``-h`` suppresses the hex column.
 import argparse
 import sys
 
-from ..unicode_names import char_name, hex_code, is_separator_or_control
+from brith.unicode_names import char_name, hex_code, is_separator_or_control
 
 
 def main(argv=None, stdout=None, stdin=None):

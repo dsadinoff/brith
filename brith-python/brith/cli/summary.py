@@ -6,8 +6,8 @@ Port of the Perl script ``tester.pl``.
 import argparse
 import sys
 
-from ..encoder import H2BEncoder
-from ..unicode_names import oduni
+from brith.encoder import H2BEncoder
+from brith.unicode_names import oduni
 
 PREAMBLE = """<!html>
 <html>

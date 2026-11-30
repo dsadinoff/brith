@@ -7,7 +7,7 @@ import unicodedata
 
 import regex
 
-from .encoder import BLANK, H2BEncoder
+from brith.encoder import BLANK, H2BEncoder
 
 _LINE_SPLIT_RE = regex.compile(r"\r?\n")
 

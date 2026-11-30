@@ -7,7 +7,7 @@ import argparse
 import json
 import sys
 
-from ..sefaria import Sefaria
+from brith.sefaria import Sefaria
 
 
 def main(argv=None, stdout=None, sefaria=None):
