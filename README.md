@@ -9,6 +9,11 @@ The ideas here are EXPERIMENTAL and not to be taken as any kind of official stan
 
 See demos here: https://dsadinoff.github.io/brith/
 
+## Repository layout
+  * `brith-perl/` - the original Perl 5 library, command-line tools, and the Dancer2/Starman website (brith.sadinoff.com).
+  * `brith-python/` - a Python 3 port of the library and tools, plus a Flask version of the website.
+  * `docs/` - the demo pages published at https://dsadinoff.github.io/brith/
+
 ## Authors
 The encoding is due to Danny Sadinoff and Batya Sperling-Milner
 

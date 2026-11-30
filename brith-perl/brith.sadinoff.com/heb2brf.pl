@@ -11,7 +11,8 @@ use common::sense;
 use v5.10;
 use Unicode::Normalize qw(decompose reorder NFC NFD);
 use Method::Signatures;
-use lib'/home/dsadinoff/github/brith/';
+use FindBin;
+use lib "$FindBin::Bin/..";
 
 use H2BFrontEnd;
 use Sefaria;

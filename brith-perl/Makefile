@@ -50,15 +50,15 @@ bo.utf8: bo.manifest.json
 	$(FETCH) -j $< > $@.tmp
 	mv $@.tmp $@
 
-docs/bo.$(ENCODING).$(DAGESHMODE).brf: bo.utf8
+../docs/bo.$(ENCODING).$(DAGESHMODE).brf: bo.utf8
 	$(ENCODE)  -a $< > $@.tmp 
 	mv $@.tmp $@
 
 
-docs/bo.$(ENCODING).$(DAGESHMODE).html: bo.utf8 
+../docs/bo.$(ENCODING).$(DAGESHMODE).html: bo.utf8 
 	./make-html-with-brf $@ $< bo.$(ENCODING).$(DAGESHMODE).brf
 
-bo:  docs/bo.$(ENCODING).$(DAGESHMODE).html docs/bo.$(ENCODING).$(DAGESHMODE).brf
+bo:  ../docs/bo.$(ENCODING).$(DAGESHMODE).html ../docs/bo.$(ENCODING).$(DAGESHMODE).brf
 
 
 
@@ -92,13 +92,13 @@ tmp/summary.$(ENCODING).$(DAGESHMODE).html: tester.pl
 
 
 push: $(OUTPUTS)
-	cp $(OUTPUTS) docs
+	cp $(OUTPUTS) ../docs
 	-cp $(OUTPUTS) ~dsadinoff/www/tmp
 	-cp $(OUTPUTS) brith.sadinoff.com/public/test
 
 
 clean:
-	-rm  $(OUTPUTS) bo.utf8 docs/bo*
+	-rm  $(OUTPUTS) bo.utf8 ../docs/bo*
 
 
 all:
